@@ -62,9 +62,9 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text
 </head>
 <body>
 <main>
-<h1>On Numara 30 • V7.2</h1>
+<h1>On Numara 30 • V7.3</h1>
 <p class="mut" style="margin:4px 0 0">Her çekiliş için 30 dengeli kolon • Pazartesi ve Cuma 20:00</p>
-<nav><a href="#sKupon">Kupon</a><a href="#sSonuc">Sonuç</a><a href="#sOlas">Olasılık</a><a href="#sAnaliz">Analiz</a><a href="#sBt">Backtest</a><a href="#sGecmis">Geçmiş</a></nav>
+<nav><a href="#sKupon">Kupon</a><a href="#sSonuc">Sonuç</a><a href="#sOlas">Olasılık</a><a href="#sHizli">Hızlı On</a><a href="#sAnaliz">Analiz</a><a href="#sBt">Backtest</a><a href="#sGecmis">Geçmiş</a></nav>
 
 <section id="sMotor"><h2>V7 • Çoklu kolon motoru</h2><label for="motor">Kolon üretim yöntemi</label><select id="motor"><option value="combo">Kombinatorik kapsama</option><option value="monte">Monte Carlo optimizasyonu</option><option value="balanced">Klasik dengeli</option></select><p class="mut">Monte Carlo çok sayıda aday kolon seti dener; kombinatorik motor sayı kullanımını ve kolonlar arası tekrarları dengeler. Hiçbiri rastgele çekilişleri öngöremez.</p></section>
 <section id="sKupon">
@@ -111,6 +111,18 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text
 <p class="mut" style="margin:0">Motorun ürettiği kuponu, gerçek kurallarla yapılan sanal çekilişlerde dener. Kolonların birbirine benzemesi "en az bir kolonda tutturma" ihtimalini düşürür; motorların amacı bunu yüksek tutmaktır.</p>
 <div class="row"><button id="olRun" type="button">Kuponu 20.000 sanal çekilişte test et</button></div>
 <div id="olOut" style="margin-top:8px"></div>
+</section>
+<section id="sHizli">
+<h2>Hızlı On</h2>
+<p class="mut" style="margin:0">Hızlı On'da 80 numaradan <b>20</b>'si çekilir, kolonda 1 ile 10 arası numara seçilir. Çekilişler yaklaşık 5 dakikada bir yapılır: kısa sürede çok çekiliş oynanır, harcama da hızlı birikir.</p>
+<div class="grid2">
+<div><label for="hzK">Kolonda kaç numara</label><select id="hzK"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option></select></div>
+<div><label for="hzN">Kolon sayısı</label><input id="hzN" type="number" inputmode="numeric" min="1" max="100" value="30"></div>
+</div>
+<div class="row"><button id="hzGen" type="button">Monte Carlo ile kolon üret</button><button id="hzCopy" type="button">Kopyala</button></div>
+<div id="hzCols" class="scroll" style="margin-top:8px"></div>
+<div class="scroll" style="margin-top:8px"><table id="hzT"></table></div>
+<div id="hzSim" style="margin-top:8px"></div>
 </section>
 <section id="sAnaliz">
 <h2>Sayı analizi</h2>
@@ -474,6 +486,47 @@ $('olRun').addEventListener('click',()=>{
 });
 $('nCols').addEventListener('change',renderOlas);
 renderOlas();
+/* V7.3: Hızlı On (20/80, kolonda 1-10 numara) */
+function hzCombo(n,k,tries){
+  const cols=[],seen=new Set(),used=Array(81).fill(0);
+  for(let i=0;i<n;i++){let best=null,bs=Infinity;
+    for(let t=0;t<tries;t++){const cand=shuf(Array.from({length:80},(_,j)=>j+1)).sort((a,b)=>used[a]-used[b]);
+      const c=shuf(cand.slice(0,Math.min(80,k+14+t%30))).slice(0,k).sort((a,b)=>a-b),key=c.join();if(seen.has(key))continue;
+      const set=new Set(c);let ov=0;for(const o of cols){let q=0;for(const x of o)if(set.has(x))q++;ov+=q*q}
+      const sc=c.reduce((v,x)=>v+used[x]*used[x],0)*4+ov;if(sc<bs){bs=sc;best=c}}
+    if(!best)for(let g=0;g<5000&&!best;g++){const c=shuf(Array.from({length:80},(_,j)=>j+1)).slice(0,k).sort((a,b)=>a-b);if(!seen.has(c.join()))best=c}
+    if(!best)break;cols.push(best);seen.add(best.join());best.forEach(x=>used[x]++)}
+  return cols;
+}
+function hzMonte(n,k){let best=null,bs=Infinity;const R=Math.max(4,Math.min(12,Math.floor(600/n)));
+  for(let r=0;r<R;r++){const c=hzCombo(n,k,Math.max(40,Math.min(120,Math.floor(6000/n))));const v=scoreSet(c);if(v<bs){bs=v;best=c}}return best}
+let hzCur=null;
+function hzTable(){
+  const k=+$('hzK').value,n=Math.max(1,Math.min(100,parseInt($('hzN').value)||30)),tot=Cnk(80,k);
+  const P=Array.from({length:k+1},(_,h)=>Cnk(20,h)*Cnk(60,k-h)/tot);
+  $('hzT').innerHTML=`<tr><th>Bilme</th><th>1 kolonda ihtimal</th><th>Kaçta bir</th><th>${n} kolonda en az 1 kez*</th></tr>`+
+    P.map((p,h)=>[h,p]).reverse().map(([h,p])=>`<tr><td><b>${h}</b></td><td>${pct(p)}</td><td>${birde(p)}</td><td>${pct(1-Math.pow(1-p,n))}</td></tr>`).join('')+
+    `<tr><td colspan="4" class="mut">Kolon başına ortalama ${(k*20/80).toLocaleString('tr-TR')} isabet. *Kolonlar bağımsızmış gibi hesaplanmıştır. Hangi numaraları seçersen seç, her kolonun ihtimali aynıdır.</td></tr>`;
+}
+function hzSimRun(cols,T){
+  const nums=Array.from({length:80},(_,i)=>i+1),inD=new Uint8Array(81),best=Array(11).fill(0);
+  for(let t=0;t<T;t++){for(let i=0;i<20;i++){const j=i+Math.floor(Math.random()*(80-i));[nums[i],nums[j]]=[nums[j],nums[i]];inD[nums[i]]=1}
+    let mx=0;for(const c of cols){let h=0;for(const x of c)h+=inD[x];if(h>mx)mx=h}best[mx]++;for(let i=0;i<20;i++)inD[nums[i]]=0}
+  return best;
+}
+$('hzGen').addEventListener('click',()=>{
+  const k=+$('hzK').value,n=Math.max(1,Math.min(100,parseInt($('hzN').value)||30));$('hzN').value=n;
+  hzCur=hzMonte(n,k);hzTable();
+  $('hzCols').innerHTML=`<table>${hzCur.map((c,i)=>`<tr><td class="mut">${i+1}</td><td>${c.join(' ')}</td></tr>`).join('')}</table>`;
+  $('hzSim').innerHTML='<p class="mut">Sanal çekilişlerde test ediliyor…</p>';
+  setTimeout(()=>{const T=20000,a=hzSimRun(hzCur,T),r=hzSimRun(randHz(n,k),T);
+    const at=(b,h)=>b.slice(h).reduce((x,v)=>x+v,0)/T;const lv=[...new Set([Math.max(1,k-3),Math.max(1,k-2),Math.max(1,k-1),k])];
+    $('hzSim').innerHTML=`<p class="mut" style="margin:0">${n} kolon × ${k} numara • ${T.toLocaleString('tr-TR')} sanal Hızlı On çekilişi</p><div class="scroll"><table><tr><th>En az bir kolonda</th><th>Bu kolonlar</th><th>Rastgele kolonlar</th></tr>${lv.map(h=>`<tr><td><b>${h}+</b></td><td>${pct(at(a,h))}</td><td>${pct(at(r,h))}</td></tr>`).join('')}</table></div><p class="mut">Yayma, küçük isabetleri çekilişlere daha eşit dağıtır; kolon başına ortalama isabet ve en yüksek ikramiyenin ihtimali değişmez. 5 dakikada bir çekiliş olduğu için bir saatte 12 çekiliş eder: ${n} kolonla bu, saatte ${n*12} kolon parası demektir.</p>`},30);
+});
+function randHz(n,k){const cols=[],seen=new Set();while(cols.length<n){const c=shuf(Array.from({length:80},(_,i)=>i+1)).slice(0,k).sort((a,b)=>a-b),key=c.join();if(!seen.has(key)){seen.add(key);cols.push(c)}}return cols}
+$('hzCopy').addEventListener('click',()=>{if(!hzCur){toast('Önce kolon üret');return}const t=hzCur.map((c,i)=>`${i+1}: ${c.join(' ')}`).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Kolonlar kopyalandı'),()=>toast('Kopyalanamadı'))});
+$('hzK').addEventListener('change',hzTable);$('hzN').addEventListener('change',hzTable);
+hzTable();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
