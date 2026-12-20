@@ -62,9 +62,9 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text
 </head>
 <body>
 <main>
-<h1>On Numara 30 • V7.1</h1>
+<h1>On Numara 30 • V7.2</h1>
 <p class="mut" style="margin:4px 0 0">Her çekiliş için 30 dengeli kolon • Pazartesi ve Cuma 20:00</p>
-<nav><a href="#sKupon">Kupon</a><a href="#sSonuc">Sonuç</a><a href="#sAnaliz">Analiz</a><a href="#sBt">Backtest</a><a href="#sGecmis">Geçmiş</a></nav>
+<nav><a href="#sKupon">Kupon</a><a href="#sSonuc">Sonuç</a><a href="#sOlas">Olasılık</a><a href="#sAnaliz">Analiz</a><a href="#sBt">Backtest</a><a href="#sGecmis">Geçmiş</a></nav>
 
 <section id="sMotor"><h2>V7 • Çoklu kolon motoru</h2><label for="motor">Kolon üretim yöntemi</label><select id="motor"><option value="combo">Kombinatorik kapsama</option><option value="monte">Monte Carlo optimizasyonu</option><option value="balanced">Klasik dengeli</option></select><p class="mut">Monte Carlo çok sayıda aday kolon seti dener; kombinatorik motor sayı kullanımını ve kolonlar arası tekrarları dengeler. Hiçbiri rastgele çekilişleri öngöremez.</p></section>
 <section id="sKupon">
@@ -103,6 +103,15 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text
 <div id="histDetail"></div>
 </section>
 
+<section id="sOlas">
+<h2>Olasılık hesabı (hipergeometrik)</h2>
+<p class="mut" style="margin:0">80 numaradan 22'si çekilir, sen 10 numara seçersin. Aşağıdaki rakamlar kesin matematik: hangi 10 numarayı seçersen seç, her kolonun ihtimali aynıdır.</p>
+<div class="scroll" style="margin-top:8px"><table id="olT"></table></div>
+<h3 style="margin:14px 0 4px;font-size:16px">Kupon testi</h3>
+<p class="mut" style="margin:0">Motorun ürettiği kuponu, gerçek kurallarla yapılan sanal çekilişlerde dener. Kolonların birbirine benzemesi "en az bir kolonda tutturma" ihtimalini düşürür; motorların amacı bunu yüksek tutmaktır.</p>
+<div class="row"><button id="olRun" type="button">Kuponu 20.000 sanal çekilişte test et</button></div>
+<div id="olOut" style="margin-top:8px"></div>
+</section>
 <section id="sAnaliz">
 <h2>Sayı analizi</h2>
 <p class="mut" id="anInfo" style="margin:0"></p>
@@ -429,6 +438,42 @@ $('bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target
 function renderInfo(){const l=S.draws[S.draws.length-1];$('dataInfo').textContent=`Kayıtlı çekiliş: ${S.draws.length} (son: No ${l[0]}, ${l[1]}).`}
 
 renderNext();fillRes();renderHist();renderInfo();renderAnalysis();
+/* V7.1: hipergeometrik olasılık + kupon testi */
+const Cnk=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+const HYP=Array.from({length:11},(_,k)=>Cnk(22,k)*Cnk(58,10-k)/Cnk(80,10));
+const pct=v=>v>=0.0001?'%'+(v*100).toLocaleString('tr-TR',{maximumFractionDigits:v>=0.01?1:3}):'—';
+const birde=v=>v>0?(1/v<1.05?'her çekiliş':Math.round(1/v).toLocaleString('tr-TR')+'’de 1'):'—';
+function renderOlas(){
+  const n=S.nCols||30;
+  $('olT').innerHTML=`<tr><th>Bilme</th><th>1 kolonda ihtimal</th><th>Kaçta bir</th><th>${n} kolonda beklenen adet</th><th>${n} kolonda en az 1 kez*</th></tr>`+
+    [10,9,8,7,6,5,4,3,2,1,0].map(k=>{const p=HYP[k],atl=1-Math.pow(1-p,n);return `<tr><td><b>${k}</b></td><td>${pct(p)}</td><td>${birde(p)}</td><td>${(p*n).toLocaleString('tr-TR',{maximumFractionDigits:p*n<0.01?5:2})}</td><td>${pct(atl)}</td></tr>`}).join('')+
+    `<tr><td colspan="5" class="mut">Ortalama: kolon başına ${(10*22/80).toLocaleString('tr-TR')} isabet. *Kolonlar bağımsızmış gibi hesaplanmıştır; gerçek kuponun değeri için aşağıdaki testi kullan.</td></tr>`;
+}
+function simCoupon(cols,T){
+  const K=cols.length,best=Array(11).fill(0),cnt=Array(11).fill(0),inD=new Uint8Array(81),nums=Array.from({length:80},(_,i)=>i+1);
+  for(let t=0;t<T;t++){
+    for(let i=0;i<22;i++){const j=i+Math.floor(Math.random()*(80-i));[nums[i],nums[j]]=[nums[j],nums[i]];inD[nums[i]]=1}
+    let mx=0;for(const c of cols){let h=0;for(const x of c)h+=inD[x];cnt[h]++;if(h>mx)mx=h}best[mx]++;
+    for(let i=0;i<22;i++)inD[nums[i]]=0;
+  }
+  return {best,cnt,K,T};
+}
+$('olRun').addEventListener('click',()=>{
+  const no=shown!=null?shown:cur.no,cp=S.coupons[no];
+  if(!cp||!cp.cols.length){toast('Önce kupon üret');return}
+  $('olOut').innerHTML='<p class="mut">Test çalışıyor…</p>';
+  setTimeout(()=>{
+    const T=20000,r=simCoupon(cp.cols,T),R=randCols(cp.cols.length),rr=simCoupon(R,T);
+    const atl=(b,k)=>b.slice(k).reduce((a,v)=>a+v,0)/T;
+    const row=k=>`<tr><td><b>${k}+</b></td><td>${pct(atl(r.best,k))}</td><td>${pct(atl(rr.best,k))}</td><td>${pct(1-Math.pow(1-HYP.slice(k).reduce((a,v)=>a+v,0),r.K))}</td></tr>`;
+    const avg=r.cnt.reduce((a,v,i)=>a+v*i,0)/(T*r.K);
+    $('olOut').innerHTML=`<p class="mut" style="margin:0">Çekiliş ${no} kuponu • ${r.K} kolon • ${T.toLocaleString('tr-TR')} sanal çekiliş • kolon başına ortalama ${avg.toFixed(2).replace('.',',')} isabet (kesin beklenti 2,75)</p>
+<div class="scroll" style="margin-top:6px"><table><tr><th>En az bir kolonda</th><th>Bu kupon</th><th>Rastgele ${r.K} kolon</th><th>Teorik (bağımsız)</th></tr>${[5,6,7,8].map(row).join('')}</table></div>
+<p class="mut">Kolonlar birbirine benzemediği için "en az bir kolonda 5-6 bilme" ihtimali rastgele kolonlardan biraz yüksek çıkabilir. Bunun bedeli, aynı çekilişte birden çok kolonun birlikte tutma ihtimalinin düşmesidir: toplam isabet değişmez, sadece çekilişlere daha eşit dağılır. Kolon başına ortalama isabet hiçbir yöntemle 2,75'in üstüne çıkmaz; 8, 9, 10 bilme ihtimali de neredeyse hiç değişmez. Çıkan ikramiyeden çok, harcadığın toplamı (${r.K} × kolon ücreti) göz önünde tut.</p>`;
+  },30);
+});
+$('nCols').addEventListener('change',renderOlas);
+renderOlas();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
