@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>On Numara 30</title>
+<meta name="theme-color" content="#1a1326">
+<meta name="description" content="On Numara için her çekilişe 30 dengeli kolon üreten, sonuçları kontrol eden ve harcamayı takip eden uygulama.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#1a1326;--pn:#261c37;--ln:#3a2d52;--ink:#f3eefb;--mut:#b6a9cc;--ac:#c9a2ff;--ok:#5fe0b0;--bad:#ff8a8a}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:720px;margin:0 auto;padding:16px 12px 40px}
+h1{font-size:30px;line-height:1.1;margin:0}
+h2{font-size:19px;margin:0 0 8px}
+section{background:var(--pn);border-radius:16px;padding:14px;margin-top:14px}
+button,input,textarea,select{font:inherit}
+button{min-height:44px;border:0;border-radius:10px;background:var(--ac);color:#1a1326;font-weight:700;padding:0 14px;cursor:pointer}
+button.gh{background:transparent;border:1px solid var(--ln);color:var(--ink);font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,textarea,select{width:100%;min-height:44px;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}
+textarea{min-height:80px}
+label{font-size:13px;color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1 1 130px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.next{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.next b{font-size:22px;color:var(--ac);display:block}
+.cols{display:grid;gap:5px;margin-top:10px}
+.col{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:6px;align-items:center;background:var(--bg);border-radius:10px;padding:7px 9px}
+.col>b{color:var(--mut);font-size:14px}
+.col span{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.col i{font-style:normal;min-width:2em;text-align:center;border-radius:6px;padding:1px 3px;background:var(--pn);font-weight:600;font-size:15px}
+.col i.y{background:var(--ac);color:#1a1326}
+.col em{font-style:normal;font-weight:700;font-size:14px;white-space:nowrap}
+.col.w{outline:2px solid var(--ok)}.col.w em{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:left}
+th{color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.tot div{background:var(--bg);border-radius:10px;padding:8px}
+.tot b{display:block;font-size:18px}
+#msg{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ac);color:#1a1326;font-weight:700;padding:10px 16px;border-radius:12px;display:none;max-width:90vw;z-index:9}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ln);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 10px}.chips i{font-style:normal;background:var(--bg);border-radius:6px;padding:2px 7px;font-weight:600;font-size:14px}
+.h{color:#ffb86b}.c{color:#7fb8ff}
+.bar{height:8px;border-radius:4px;background:var(--ac);display:inline-block;vertical-align:middle}
+#btT{font-size:13px}#btT td,#btT th{padding:5px 2px;text-align:center}#btT td:first-child,#btT th:first-child{text-align:left}
+#anT td,#anT th{text-align:center;padding:5px 2px}
+.prog{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:8px}.prog div{height:100%;width:0;background:var(--ok)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>On Numara 30 • V7.1</h1>
+<p class="mut" style="margin:4px 0 0">Her çekiliş için 30 dengeli kolon • Pazartesi ve Cuma 20:00</p>
+<nav><a href="#sKupon">Kupon</a><a href="#sSonuc">Sonuç</a><a href="#sAnaliz">Analiz</a><a href="#sBt">Backtest</a><a href="#sGecmis">Geçmiş</a></nav>
+
+<section id="sMotor"><h2>V7 • Çoklu kolon motoru</h2><label for="motor">Kolon üretim yöntemi</label><select id="motor"><option value="combo">Kombinatorik kapsama</option><option value="monte">Monte Carlo optimizasyonu</option><option value="balanced">Klasik dengeli</option></select><p class="mut">Monte Carlo çok sayıda aday kolon seti dener; kombinatorik motor sayı kullanımını ve kolonlar arası tekrarları dengeler. Hiçbiri rastgele çekilişleri öngöremez.</p></section>
+<section id="sKupon">
+<div class="next">
+<div><span class="mut">Sıradaki çekiliş</span><b id="nextTxt">–</b></div>
+<button id="genBtn" type="button">30 kolon üret</button>
+</div>
+<div id="cpInfo" class="mut" style="margin-top:8px"></div>
+<div class="row" id="cpActs" style="display:none">
+<button class="gh" id="copyBtn" type="button">Kopyala</button>
+<button class="gh" id="csvBtn" type="button">Excel (CSV) indir</button>
+<button class="gh" id="addBtn" type="button">+ Kolon ekle</button>
+<button class="gh" id="regenBtn" type="button">Yeniden üret</button>
+</div>
+<div id="cpDist" class="mut" style="margin-top:8px"></div>
+<div class="cols" id="cpCols"></div>
+</section>
+
+<section id="sSonuc">
+<h2>Sonuç gir ve kontrol et</h2>
+<div class="grid2">
+<div><label for="resNo">Çekiliş no</label><input id="resNo" inputmode="numeric"></div>
+<div><label for="resDate">Tarih</label><input id="resDate" placeholder="gg.aa.yyyy"></div>
+</div>
+<label for="resNums" style="display:block;margin-top:8px">Çıkan 22 numara</label>
+<textarea id="resNums" placeholder="Ör. 2 3 6 9 14 15 17 20 ..."></textarea>
+<div class="row"><button id="resSave" type="button">Kaydet ve kontrol et</button></div>
+<div id="resOut" style="margin-top:10px"></div>
+</section>
+
+<section id="sGecmis">
+<h2>Kuponlarım</h2>
+<div class="tot" id="tot"></div>
+<div class="scroll" style="margin-top:10px"><table id="hist"></table></div>
+<p class="mut">Satıra dokununca o kuponun kolonları ve sonucu açılır. İkramiye tutarını Milli Piyango'daki sonuçtan girebilirsin.</p>
+<div id="histDetail"></div>
+</section>
+
+<section id="sAnaliz">
+<h2>Sayı analizi</h2>
+<p class="mut" id="anInfo" style="margin:0"></p>
+<div class="grid2">
+<div><label for="anWin">Sıcak/soğuk için dönem</label><select id="anWin"><option value="10">Son 10 çekiliş</option><option value="20" selected>Son 20 çekiliş</option><option value="50">Son 50 çekiliş</option><option value="0">Tüm çekilişler</option></select></div>
+<div><label for="anSort">Sıralama</label><select id="anSort"><option value="n">Numaraya göre</option><option value="hot">En çok çıkan</option><option value="cold">En az çıkan</option><option value="gap">En uzun süredir çıkmayan</option></select></div>
+</div>
+<div id="anTop" style="margin-top:10px"></div>
+<div class="scroll"><table id="anT"></table></div>
+<p class="mut"><span class="h">Sıcak</span> / <span class="c">soğuk</span>: seçilen dönemde beklenenden belirgin fazla / az çıkan sayılar. Bu sadece geçmişi anlatır; bir sayının sonraki çekilişte çıkma ihtimali her zaman 22/80 = %27,5'tir.</p>
+</section>
+
+<section id="sBt">
+<h2>Geriye dönük test (backtest)</h2>
+<p class="mut" style="margin:0">İlk 20 çekiliş öğrenme verisi olur. 21. çekilişten itibaren her çekiliş için <b>sadece o güne kadarki sonuçlarla</b> kolon üretilir ve gerçek sonuçla karşılaştırılır. Beş yöntem aynı koşullarda yarışır: sıcak/soğuk ağırlıklı <b>karma</b>, klasik <b>dengeli</b>, <b>kombinatorik kapsama</b>, <b>Monte Carlo</b> ve tamamen <b>rastgele</b> kolonlar.</p>
+<div class="grid2">
+<div><label for="btCols">Çekiliş başına kolon</label><select id="btCols"><option>5</option><option>10</option><option>20</option><option>30</option><option selected>50</option></select></div>
+<div><label for="btRep">Tekrar sayısı</label><select id="btRep"><option>1</option><option selected>5</option><option>10</option><option>20</option></select></div>
+</div>
+<details><summary>Karma yöntem ağırlıkları</summary>
+<div class="grid2">
+<div><label for="w10">Son 10 çekiliş (%)</label><input id="w10" type="number" inputmode="numeric" value="10"></div>
+<div><label for="w20">Son 20 çekiliş (%)</label><input id="w20" type="number" inputmode="numeric" value="35"></div>
+<div><label for="w50">Son 50 çekiliş (%)</label><input id="w50" type="number" inputmode="numeric" value="25"></div>
+<div><label for="wAll">Genel sıklık (%)</label><input id="wAll" type="number" inputmode="numeric" value="20"></div>
+<div><label for="wGap">Gecikme (%)</label><input id="wGap" type="number" inputmode="numeric" value="10"></div>
+</div>
+<p class="mut">Bu ağırlıklar ChatGPT tarifindeki başlangıç değerleridir, kanıtlanmış bir üstünlük değildir.</p>
+</details>
+<div class="row"><button id="btRun" type="button">Testi çalıştır</button></div>
+<div class="prog" id="btProg" style="display:none"><div></div></div>
+<div id="btOut" style="margin-top:10px"></div>
+</section>
+
+<section>
+<h2>Ayarlar</h2>
+<div class="grid2">
+<div><label for="nCols">Kolon sayısı</label><input id="nCols" type="number" inputmode="numeric" min="1" max="100"></div>
+<div><label for="price">Kolon ücreti (₺)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.5"></div>
+</div>
+<label style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:6px;color:var(--ink);font-size:15px"><input type="checkbox" id="fOn" style="width:auto;min-height:0"> Filtreler açık (tek/çift, küçük/büyük, ardışık, onluk dengesi)</label>
+<details><summary>Yedekle / geri yükle</summary>
+<p class="mut">Veriler bu telefonda saklanır. Telefon değiştirirsen yedek dosyasını kullan.</p>
+<div class="row"><button class="gh" id="bkBtn" type="button">Yedek indir</button><label class="gh" for="bkIn" style="display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--ln);border-radius:10px;color:var(--ink);font-weight:600;font-size:16px;cursor:pointer">Yedekten yükle</label></div>
+<input type="file" id="bkIn" accept="application/json,.json" style="display:none">
+</details>
+</section>
+
+<section>
+<h2>2026 yıllık analiz</h2>
+<p class="mut" style="margin:0">101 çekiliş (1–101) incelendi: dağılım rastgele, sıcak/soğuk numaralar kalıcı değil, ardışık çekilişler bağımsız. Sıcak, soğuk ve gecikmiş numara yöntemlerinin hiçbiri rastgele seçimden iyi sonuç vermedi (ortalama 2,65–2,78 bilen, beklenen 2,75). Bu yüzden uygulama kolonları <b>dengeli dağıtır</b>: 30 kolonda 80 numaranın hepsi kullanılır, kolonlar birbirini az tekrar eder ve çok oynanan kalıplar elenir. Bu, kazanma ihtimalini değiştirmez; aynı parayla daha geniş kapsama sağlar.</p>
+<p class="mut">Bir kolonun ikramiye (6+ ya da 0 bilen) ihtimali %5,5. 30 kolonla bir çekilişte en az bir ikramiye ihtimali yaklaşık %80, ama ödenen ikramiyeler uzun vadede yatırılan paranın altındadır. Kaybetmeyi göze alabileceğin kadar oyna.</p>
+<p class="mut" id="dataInfo"></p>
+</section>
+</main>
+<div id="msg" role="status"></div>
+
+<script>
+const PRESET=[[1,"02.01.2026",[3,7,9,15,18,21,23,25,27,28,29,45,46,51,55,56,58,59,71,74,75,76]],[2,"05.01.2026",[2,9,18,20,21,22,24,31,36,39,40,43,45,50,54,56,64,70,72,74,76,80]],[3,"09.01.2026",[5,21,27,28,29,37,40,49,54,55,57,60,61,62,66,67,68,69,72,74,77,80]],[4,"12.01.2026",[1,4,5,7,11,12,16,18,19,33,38,41,44,46,54,59,60,61,63,64,67,68]],[5,"16.01.2026",[1,4,10,13,14,25,31,35,41,42,43,44,46,47,50,51,54,58,59,67,71,73]],[6,"19.01.2026",[4,17,22,23,24,27,28,32,33,38,48,55,58,60,63,69,70,71,72,73,76,78]],[7,"23.01.2026",[3,6,14,16,20,21,28,29,31,32,35,45,48,54,56,64,65,66,70,71,72,80]],[8,"26.01.2026",[9,11,12,13,17,19,20,22,24,25,28,31,36,40,41,45,58,60,61,67,73,79]],[9,"30.01.2026",[2,5,12,15,16,21,23,25,28,34,36,37,38,49,51,57,58,60,61,71,76,79]],[10,"02.02.2026",[10,11,13,18,19,20,21,26,27,32,34,39,42,45,49,54,60,61,67,68,69,73]],[11,"06.02.2026",[2,7,13,14,15,25,29,32,40,48,50,59,65,66,67,70,71,72,76,77,79,80]],[12,"09.02.2026",[2,3,4,6,9,16,17,18,21,37,39,41,42,43,50,61,62,63,69,76,77,79]],[13,"13.02.2026",[3,6,9,11,19,26,28,29,32,37,39,40,42,49,51,60,61,64,66,68,69,73]],[14,"16.02.2026",[5,12,13,19,20,22,24,34,36,37,40,41,46,55,56,62,67,68,70,74,78,80]],[15,"20.02.2026",[10,11,12,19,22,27,29,31,35,44,45,47,48,51,58,63,69,70,71,72,75,77]],[16,"23.02.2026",[2,3,6,7,15,16,25,26,30,31,36,38,39,41,50,53,62,74,75,76,77,79]],[17,"27.02.2026",[1,2,7,8,9,11,23,27,28,30,32,39,51,58,64,67,70,73,75,76,79,80]],[18,"02.03.2026",[6,9,18,23,28,32,35,36,42,45,46,47,52,54,55,56,61,68,70,73,78,79]],[19,"06.03.2026",[8,12,14,16,18,21,22,23,29,36,43,44,46,47,48,50,55,59,61,69,71,78]],[20,"09.03.2026",[1,5,11,13,16,17,24,28,31,39,41,46,50,52,55,62,66,70,72,77,79,80]],[21,"13.03.2026",[4,5,11,17,18,19,26,27,29,30,31,34,40,46,47,48,50,55,61,64,73,80]],[22,"16.03.2026",[6,10,16,23,28,31,34,36,37,38,39,42,45,49,50,57,63,65,66,71,76,79]],[23,"20.03.2026",[4,7,8,12,18,19,22,25,29,34,35,38,39,42,43,46,49,61,64,65,68,71]],[24,"23.03.2026",[2,12,14,16,19,23,26,31,33,34,36,38,43,52,56,57,61,66,69,70,72,78]],[25,"27.03.2026",[2,7,9,17,25,32,34,35,41,43,46,51,52,53,58,59,67,68,71,75,78,79]],[26,"30.03.2026",[2,3,8,10,11,12,18,20,21,25,28,35,37,38,46,51,55,63,68,72,75,79]],[27,"03.04.2026",[5,6,9,16,20,21,26,27,28,30,38,46,48,50,53,54,56,66,67,69,79,80]],[28,"06.04.2026",[3,7,9,18,21,27,29,36,39,42,45,54,55,59,61,69,73,74,76,77,79,80]],[29,"10.04.2026",[3,6,7,9,12,15,17,18,20,24,25,31,33,37,40,41,46,49,53,57,60,77]],[30,"13.04.2026",[1,2,8,9,20,25,27,29,36,37,41,49,53,54,55,57,62,65,68,72,74,77]],[31,"17.04.2026",[1,5,8,9,10,16,23,25,26,33,37,38,48,52,53,56,58,61,64,70,77,78]],[32,"20.04.2026",[5,7,18,25,27,28,31,32,34,35,38,50,52,55,60,61,67,69,73,75,78,79]],[33,"24.04.2026",[8,11,15,16,18,33,36,37,49,52,55,56,58,63,64,66,67,68,72,75,76,79]],[34,"27.04.2026",[5,7,8,11,14,18,24,27,31,40,46,47,48,50,51,56,59,61,62,64,66,67]],[35,"01.05.2026",[3,11,12,14,16,17,23,25,27,29,37,39,42,49,50,54,56,58,59,61,63,71]],[36,"04.05.2026",[1,10,11,13,14,17,19,20,24,28,32,33,46,48,52,58,59,60,65,69,72,79]],[37,"08.05.2026",[6,12,14,15,18,19,24,27,29,31,40,42,50,53,59,61,62,63,71,72,74,77]],[38,"11.05.2026",[1,2,6,13,17,21,24,27,33,38,39,43,48,56,60,61,62,66,70,74,76,80]],[39,"15.05.2026",[3,9,10,13,16,18,31,35,37,40,43,44,45,48,52,54,58,63,64,66,70,73]],[40,"18.05.2026",[2,5,8,16,19,24,27,32,38,39,42,44,48,52,63,64,66,68,74,75,78,79]],[41,"22.05.2026",[3,12,13,20,23,30,31,35,36,37,40,43,51,54,59,60,66,74,75,77,78,79]],[42,"25.05.2026",[1,3,5,9,12,13,18,21,27,28,29,31,35,39,42,49,51,52,65,67,73,76]],[43,"29.05.2026",[2,6,9,10,14,20,28,32,34,35,38,41,52,53,56,57,63,65,66,69,75,79]],[44,"01.06.2026",[4,5,7,10,12,16,22,33,34,35,37,48,53,55,60,61,63,64,65,67,68,70]],[45,"05.06.2026",[1,2,3,6,8,14,20,21,25,28,31,38,39,40,42,47,50,52,60,68,75,76]],[46,"08.06.2026",[1,6,11,14,21,23,29,31,35,37,40,45,46,47,49,53,54,56,69,72,74,80]],[47,"12.06.2026",[9,10,12,15,16,17,21,29,31,32,42,43,44,46,48,53,63,64,65,70,72,73]],[48,"15.06.2026",[3,9,10,14,17,20,24,27,33,35,41,44,45,50,63,65,66,70,75,77,78,80]],[49,"19.06.2026",[3,11,13,16,28,32,33,38,39,45,51,52,59,60,62,63,65,66,67,69,72,78]],[50,"22.06.2026",[13,15,17,21,24,34,37,40,43,44,46,51,59,60,63,65,67,69,70,71,78,79]],[51,"26.06.2026",[3,6,7,8,15,23,29,31,35,38,43,47,48,59,62,69,70,74,75,76,79,80]],[52,"29.06.2026",[2,10,14,15,30,40,41,42,51,56,57,59,60,63,69,71,72,74,76,77,78,80]],[53,"03.07.2026",[5,8,13,15,18,21,24,25,27,28,39,44,45,53,58,60,68,70,71,73,74,80]],[54,"06.07.2026",[6,12,17,20,24,26,29,30,31,33,37,40,46,48,51,53,55,56,57,59,72,76]],[55,"10.07.2026",[2,5,11,22,26,30,31,40,43,44,45,47,54,58,64,65,66,69,70,71,73,77]],[56,"13.07.2026",[2,3,4,5,6,20,24,26,28,30,31,34,38,44,46,55,57,65,66,73,76,79]],[57,"17.07.2026",[2,5,7,8,20,21,22,27,30,32,35,36,37,50,52,57,59,63,68,70,78,79]],[58,"20.07.2026",[1,4,10,13,14,16,17,22,26,31,33,34,38,40,41,45,55,56,62,70,71,77]],[59,"24.07.2026",[7,13,19,22,33,35,36,37,42,50,52,57,58,59,60,63,69,72,73,77,79,80]],[60,"27.07.2026",[1,2,6,9,10,21,30,32,38,40,42,47,53,54,58,59,61,62,68,70,72,73]],[61,"31.07.2026",[5,6,8,15,16,17,18,21,24,27,30,32,33,43,46,49,51,53,63,73,76,77]],[62,"03.08.2026",[1,4,7,11,16,17,18,21,24,26,27,31,38,41,44,51,54,60,65,66,72,77]],[63,"07.08.2026",[1,2,4,8,10,13,15,17,20,25,26,31,37,38,39,40,44,49,56,62,70,75]],[64,"10.08.2026",[8,9,10,11,26,28,30,31,34,36,39,40,45,48,49,50,55,59,60,68,76,78]],[65,"14.08.2026",[1,2,10,14,15,21,25,26,27,30,32,34,35,43,50,55,57,58,59,78,79,80]],[66,"17.08.2026",[2,3,4,5,18,21,26,38,40,41,43,46,53,56,58,60,61,67,71,72,73,76]],[67,"21.08.2026",[3,6,11,16,18,19,20,23,28,34,36,37,38,43,44,47,54,63,69,71,73,80]],[68,"24.08.2026",[4,13,16,21,22,23,33,35,37,42,47,48,49,52,53,58,60,63,70,73,76,80]],[69,"28.08.2026",[4,8,12,15,19,20,21,22,23,24,27,28,29,33,36,45,59,61,65,76,77,80]],[70,"31.08.2026",[1,7,14,15,16,20,21,22,23,25,28,30,36,38,40,42,47,58,61,63,67,72]],[71,"04.09.2026",[2,3,4,11,20,24,25,33,37,40,44,47,48,53,58,61,63,65,66,73,76,78]],[72,"07.09.2026",[1,5,9,14,21,25,26,28,39,40,44,46,48,49,50,53,55,59,60,63,64,80]],[73,"11.09.2026",[1,3,4,9,10,12,13,14,18,22,25,29,31,34,37,57,62,64,68,69,79,80]],[74,"14.09.2026",[3,5,7,10,12,13,16,17,24,37,39,43,44,49,50,51,56,57,67,68,71,76]],[75,"18.09.2026",[3,5,7,14,18,28,29,30,32,37,39,43,45,51,53,54,56,59,62,67,74,77]],[76,"21.09.2026",[1,2,3,7,9,13,17,24,25,27,29,31,33,41,45,49,50,56,64,66,71,72]],[77,"25.09.2026",[1,2,3,4,5,8,10,15,19,20,27,28,39,47,50,54,55,56,64,77,78,79]],[78,"28.09.2026",[3,5,7,8,11,12,15,21,27,31,34,37,38,41,49,53,56,57,58,61,67,69]],[79,"02.10.2026",[2,5,8,10,12,13,17,18,21,31,32,37,38,39,48,54,59,62,71,72,73,78]],[80,"05.10.2026",[2,10,14,21,24,33,35,36,39,40,41,42,43,53,55,57,61,64,70,74,76,79]],[81,"09.10.2026",[1,2,10,23,24,26,28,29,34,39,43,49,51,52,53,55,57,58,63,67,68,77]],[82,"12.10.2026",[2,9,11,13,14,20,26,29,31,32,41,48,54,56,57,59,60,62,63,72,73,80]],[83,"16.10.2026",[1,2,5,10,12,14,24,28,30,31,32,33,39,47,48,53,66,68,71,74,76,77]],[84,"19.10.2026",[1,2,6,12,14,16,22,28,29,34,38,48,51,53,56,62,64,65,70,74,77,79]],[85,"23.10.2026",[1,4,5,6,17,19,22,26,27,29,30,32,34,35,36,48,53,61,64,65,66,79]],[86,"26.10.2026",[2,4,7,8,12,13,16,22,23,24,25,30,38,44,45,46,50,52,54,63,70,76]],[87,"30.10.2026",[1,2,3,5,16,19,20,23,24,25,28,32,36,38,52,56,57,61,70,73,77,80]],[88,"02.11.2026",[6,15,17,18,20,22,28,30,34,39,40,41,42,45,49,51,62,68,70,72,77,80]],[89,"06.11.2026",[1,2,5,8,10,13,15,17,21,22,23,24,25,28,38,41,53,55,57,74,76,78]],[90,"09.11.2026",[1,8,9,13,21,27,28,29,34,37,40,42,43,47,57,65,66,67,69,70,72,74]],[91,"13.11.2026",[1,2,7,10,16,20,23,28,30,35,41,44,46,49,52,55,61,67,71,72,77,78]],[92,"16.11.2026",[1,2,4,9,12,20,21,22,23,25,31,34,37,45,49,53,55,59,65,68,74,79]],[93,"20.11.2026",[9,12,14,21,36,37,39,40,42,44,45,47,49,53,55,57,61,62,67,70,77,79]],[94,"23.11.2026",[4,6,8,10,12,18,19,20,27,30,32,40,46,51,53,55,58,66,71,76,77,78]],[95,"27.11.2026",[2,5,6,7,8,9,10,11,12,16,17,18,20,24,25,26,27,39,46,53,67,69]],[96,"30.11.2026",[7,12,21,28,29,31,32,37,39,40,42,52,53,54,55,60,61,63,64,66,68,70]],[97,"04.12.2026",[3,6,8,16,17,18,22,23,25,28,30,33,38,40,41,43,48,50,55,57,76,78]],[98,"07.12.2026",[7,9,13,16,17,18,19,20,22,39,41,49,53,54,58,60,62,65,67,70,74,75]],[99,"11.12.2026",[1,2,3,6,10,14,16,17,18,20,25,39,40,53,54,57,58,59,60,62,69,79]],[100,"14.12.2026",[9,11,13,14,18,25,27,29,32,33,35,44,51,53,58,60,61,66,69,72,75,77]],[101,"18.12.2026",[2,3,6,9,14,15,17,20,26,32,34,41,43,45,64,65,68,70,71,75,78,80]]];
+{
+const $=i=>document.getElementById(i);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='on30_state_v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!Array.isArray(S.draws))S={draws:[],coupons:{},nCols:30,price:'',fOn:true};
+// merge preset draws
+{const have=new Set(S.draws.map(d=>d[0]));PRESET.forEach(d=>{if(!have.has(d[0]))S.draws.push(d)});S.draws.sort((a,b)=>a[0]-b[0])}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi: tarayıcı depolaması dolu veya kapalı.')}};
+save();
+function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',2600)}
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`;
+const parseD=s=>{const m=String(s).match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1],20,0):null};
+const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const money=x=>(Math.round(x*100)/100).toLocaleString('tr-TR',{minimumFractionDigits:0,maximumFractionDigits:2})+' ₺';
+
+/* sıradaki çekiliş: Pzt/Cum 20:00 */
+function nextDraw(){
+  const last=S.draws[S.draws.length-1];let no=last[0];let d=parseD(last[1]);
+  const now=new Date();
+  do{d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,20,0);if(d.getDay()===1||d.getDay()===5)no++}while(!((d.getDay()===1||d.getDay()===5)&&d>now));
+  return {no,date:d};
+}
+function drawOf(no){return S.draws.find(d=>d[0]===+no)}
+
+/* kolon üretimi */
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function passF(c){
+  const s=c.slice().sort((a,b)=>a-b);let cons=0;for(let i=1;i<10;i++)if(s[i]-s[i-1]===1)cons++;
+  const dec=Array(8).fill(0);s.forEach(x=>dec[Math.floor((x-1)/10)]++);
+  const odd=s.filter(x=>x%2).length,low=s.filter(x=>x<=40).length,b31=s.filter(x=>x<=31).length;
+  return odd>=3&&odd<=7&&low>=3&&low<=7&&cons<=2&&Math.max(...dec)<=3&&b31<=6;
+}
+function generate(n,filt,prev){
+  const used=Array(81).fill(0),cols=(prev||[]).map(c=>c.slice()),start=cols.length;
+  cols.forEach(c=>c.forEach(x=>used[x]++));
+  for(let k=0;k<n;k++){
+    let best=null,bs=1e9;
+    for(let t=0;t<60;t++){
+      // en az kullanılan numaralardan seç
+      const order=shuf(Array.from({length:80},(_,i)=>i+1)).sort((a,b)=>used[a]-used[b]);
+      const pool=order.slice(0,Math.min(80,22+t%20));
+      const c=shuf(pool.slice()).slice(0,10);
+      if(filt&&!passF(c)&&t<59)continue;
+      const set=new Set(c);let mo=0;for(const p of cols){let o=0;for(const x of p)if(set.has(x))o++;if(o>mo)mo=o}
+      const sc=mo*10+c.reduce((a,x)=>a+used[x],0);
+      if(sc<bs){bs=sc;best=c}
+    }
+    best.forEach(x=>used[x]++);cols.push(best.sort((a,b)=>a-b));
+  }
+  return cols.slice(start);
+}
+
+
+/* V7: kombinatorik kapsama ve Monte Carlo kolon çeşitlendirme */
+function scoreSet(cols){
+ const counts=Array(81).fill(0);let overlap=0,duplicates=0;
+ const seen=new Set();
+ for(let i=0;i<cols.length;i++){
+   const c=cols[i],key=c.join(',');
+   if(seen.has(key))duplicates+=1000;seen.add(key);
+   for(const x of c)counts[x]++;
+   for(let j=0;j<i;j++){let k=0;const b=new Set(cols[j]);for(const x of c)if(b.has(x))k++;overlap+=k*k;}
+ }
+ const avg=cols.length*10/80;
+ return counts.slice(1).reduce((a,v)=>a+(v-avg)**2,0)*3+overlap/Math.max(1,cols.length)+duplicates;
+}
+function combinatorialCols(n,filt,prev=[],tries=220){
+ const cols=prev.map(c=>c.slice()),seen=new Set(cols.map(c=>c.join(',')));
+ const used=Array(81).fill(0);cols.forEach(c=>c.forEach(x=>used[x]++));
+ for(let i=0;i<n;i++){
+  let best=null,bestScore=Infinity;
+  for(let t=0;t<tries;t++){
+   const candidates=shuf(Array.from({length:80},(_,k)=>k+1)).sort((a,b)=>used[a]-used[b]);
+   const c=shuf(candidates.slice(0,Math.min(80,24+t%35))).slice(0,10).sort((a,b)=>a-b);
+   if((filt&&!passF(c))||seen.has(c.join(',')))continue;
+   const set=new Set(c);let overlap=0;
+   for(const old of cols){let k=0;for(const x of old)if(set.has(x))k++;overlap+=k*k;}
+   const score=c.reduce((v,x)=>v+used[x]*used[x],0)*4+overlap;
+   if(score<bestScore){bestScore=score;best=c;}
+  }
+  if(!best){for(let g=0;g<5000;g++){const c=shuf(Array.from({length:80},(_,k)=>k+1)).slice(0,10).sort((a,b)=>a-b);if(seen.has(c.join(',')))continue;if(!best)best=c;if(!filt||passF(c)){best=c;break}}}
+  cols.push(best);seen.add(best.join(','));best.forEach(x=>used[x]++);
+ }
+ return cols.slice(prev.length);
+}
+function monteCarloCols(n,filt,prev=[],rounds,tries){
+ let best=null,score=Infinity;
+ // Çok sayıda aday setini sınırlı bir iş bütçesiyle karşılaştır (telefon donmasın).
+ rounds=rounds||Math.max(4,Math.min(12,Math.floor(600/Math.max(1,n))));
+ tries=tries||Math.max(40,Math.min(120,Math.floor(6000/Math.max(1,n))));
+ for(let r=0;r<rounds;r++){
+  const trial=combinatorialCols(n,filt,prev,tries);
+  const val=scoreSet(prev.concat(trial));
+  if(val<score){score=val;best=trial;}
+ }
+ return best||combinatorialCols(n,filt,prev);
+}
+function generateV7(n,filt,prev=[]){
+ const mode=document.getElementById('motor')?.value||'combo';
+ return mode==='monte'?monteCarloCols(n,filt,prev):mode==='balanced'?generate(n,filt,prev):combinatorialCols(n,filt,prev);
+}
+/* UI: kupon */
+let cur=nextDraw();
+function renderNext(){
+  cur=nextDraw();
+  $('nextTxt').textContent=`No ${cur.no} • ${GUN[cur.date.getDay()]} ${fmt(cur.date)}`;
+  const cp=S.coupons[cur.no];
+  $('genBtn').textContent=cp?'Kuponu göster':`${S.nCols||30} kolon üret`;
+  if(cp)showCoupon(cur.no);else{$('cpCols').innerHTML='';$('cpDist').innerHTML='';$('cpActs').style.display='none';$('cpInfo').textContent='Bu çekiliş için henüz kupon üretilmedi.'}
+}
+let shown=null;
+function showCoupon(no){
+  const cp=S.coupons[no];if(!cp)return;shown=no;
+  const d=drawOf(no),set=d?new Set(d[2]):null;
+  const pr=parseFloat(cp.price)||0;
+  $('cpInfo').textContent=`Çekiliş ${no} • ${cp.cols.length} kolon • ${new Set(cp.cols.flat()).size}/80 numara kullanıldı`+(pr?` • maliyet ${money(pr*cp.cols.length)}`:'')+(d?' • sonuç girildi':'');
+  renderDist(no);$('cpActs').style.display='flex';$('regenBtn').style.display=d?'none':'';$('addBtn').style.display=d?'none':'';
+  $('cpCols').innerHTML=cp.cols.map((c,i)=>{const h=set?c.filter(x=>set.has(x)).length:null;const w=h!==null&&(h>=6||h===0);return `<div class="col${w?' w':''}"><b>${i+1}</b><span>${c.map(x=>`<i class="${set&&set.has(x)?'y':''}">${x}</i>`).join('')}</span><em>${h===null?'':h+' bildi'}</em></div>`}).join('');
+}
+function makeCoupon(no){
+  const n=Math.max(1,Math.min(100,parseInt(S.nCols)||30));
+  S.coupons[no]={cols:generateV7(n,S.fOn!==false),price:S.price||'',prize:'',created:Date.now()};save();
+}
+$('genBtn').addEventListener('click',()=>{if(!S.coupons[cur.no]){makeCoupon(cur.no);toast(`${S.coupons[cur.no].cols.length} kolon üretildi`);renderHist()}showCoupon(cur.no);$('cpCols').scrollIntoView({behavior:'smooth',block:'start'})});
+$('addBtn').addEventListener('click',()=>{if(shown==null||drawOf(shown))return;const cp=S.coupons[shown];const room=Math.max(0,200-cp.cols.length);if(!room){toast('En fazla 200 kolon olabilir');return}
+  const v=prompt(`Çekiliş ${shown} kuponuna kaç kolon eklensin? (mevcut ${cp.cols.length}, en fazla ${room})`,String(Math.min(S.nCols||30,room)));if(v===null)return;const n=parseInt(v);if(!n||n<1){toast('Geçerli bir sayı gir');return}
+  const add=generateV7(Math.min(n,room),S.fOn!==false,cp.cols);const from=cp.cols.length+1;cp.cols=cp.cols.concat(add);save();showCoupon(shown);renderHist();toast(`${add.length} kolon eklendi (Kolon ${from}–${cp.cols.length})`)});
+$('regenBtn').addEventListener('click',()=>{if(shown==null||drawOf(shown))return;if(!confirm('Bu kuponun TÜM kolonları değişecek. Oynadıysan bayideki kolonlarla uyuşmaz. Devam edilsin mi?'))return;makeCoupon(shown);showCoupon(shown);renderHist();toast('Kolonlar yeniden üretildi')});
+$('copyBtn').addEventListener('click',async()=>{const cp=S.coupons[shown];if(!cp)return;const t=`On Numara çekiliş ${shown}\n`+cp.cols.map((c,i)=>`${i+1}) ${c.join(' ')}`).join('\n');try{await navigator.clipboard.writeText(t);toast('Kolonlar kopyalandı')}catch(e){prompt('Kopyala:',t)}});
+function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('csvBtn').addEventListener('click',()=>{const cp=S.coupons[shown];if(!cp)return;const d=drawOf(shown),set=d?new Set(d[2]):null;
+  const head=['Kolon','N1','N2','N3','N4','N5','N6','N7','N8','N9','N10'].concat(set?['Bilen']:[]);
+  const rows=cp.cols.map((c,i)=>[i+1,...c].concat(set?[c.filter(x=>set.has(x)).length]:[]));
+  download(`On Numara ${shown} kolonlar.csv`,'\ufeff'+[head,...rows].map(r=>r.join(';')).join('\r\n'),'text/csv;charset=utf-8')});
+
+/* sonuç */
+function fillRes(){
+  const pend=Object.keys(S.coupons).map(Number).filter(n=>!drawOf(n)).sort((a,b)=>a-b);
+  const last=S.draws[S.draws.length-1][0];
+  const no=pend.find(n=>n<=cur.no)||last+1;
+  $('resNo').value=no;
+  // tahmini tarih
+  let d=parseD(S.draws[S.draws.length-1][1]),k=last;while(k<no){d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,20);if(d.getDay()===1||d.getDay()===5)k++}
+  $('resDate').value=fmt(d);
+}
+$('resSave').addEventListener('click',()=>{
+  const no=parseInt($('resNo').value);const nums=[...new Set(($('resNums').value.match(/\d+/g)||[]).map(Number).filter(x=>x>=1&&x<=80))];
+  if(!no||no<1){toast('Çekiliş numarasını gir');return}
+  if(nums.length!==22){toast(`22 farklı numara gerekli (${nums.length} var)`);return}
+  const dt=($('resDate').value.match(/\d{1,2}\.\d{1,2}\.\d{4}/)||[''])[0];
+  const ex=drawOf(no);if(ex)ex[1]=dt||ex[1],ex[2]=nums.sort((a,b)=>a-b);else S.draws.push([no,dt,nums.sort((a,b)=>a-b)]);
+  S.draws.sort((a,b)=>a[0]-b[0]);save();$('resNums').value='';
+  const cp=S.coupons[no];
+  if(cp){const set=new Set(nums);const hs=cp.cols.map(c=>c.filter(x=>set.has(x)).length);const w=hs.map((h,i)=>[i+1,h]).filter(([,h])=>h>=6||h===0);
+    $('resOut').innerHTML=`<p style="margin:0"><b>${w.length?w.length+' kolon ikramiye kazandı: ':'İkramiyeli kolon yok.'}</b>${esc(w.map(([i,h])=>`Kolon ${i} (${h} bilen)`).join(', '))}</p><p class="mut">En iyi kolon: ${Math.max(...hs)} bilen. İkramiye tutarını Kuponlarım bölümünden girebilirsin.</p>`;
+    showCoupon(no)}
+  else $('resOut').innerHTML=`<p class="mut">Çekiliş ${no} kaydedildi. Bu çekiliş için kupon yok.</p>`;
+  renderNext();renderHist();fillRes();renderInfo();renderAnalysis();
+});
+
+/* geçmiş */
+function renderHist(){
+  const nos=Object.keys(S.coupons).map(Number).sort((a,b)=>b-a);
+  let spent=0,prize=0;
+  const rows=nos.map(no=>{const cp=S.coupons[no],d=drawOf(no),pr=parseFloat(cp.price)||0,cost=pr*cp.cols.length,pz=parseFloat(String(cp.prize).replace(',','.'))||0;spent+=cost;prize+=pz;
+    let wins='–';if(d){const set=new Set(d[2]);const hs=cp.cols.map(c=>c.filter(x=>set.has(x)).length);wins=`${hs.filter(h=>h>=6||h===0).length} (en iyi ${Math.max(...hs)})`}
+    return `<tr data-no="${no}" style="cursor:pointer"><td>${no}</td><td>${esc(d?d[1]:'bekliyor')}</td><td>${cp.cols.length}</td><td>${cost?money(cost):'–'}</td><td>${wins}</td><td>${pz?money(pz):'–'}</td></tr>`}).join('');
+  $('hist').innerHTML=nos.length?'<tr><th>No</th><th>Tarih</th><th>Kolon</th><th>Harcama</th><th>İkramiyeli</th><th>İkramiye</th></tr>'+rows:'<tr><td class="mut">Henüz kupon yok.</td></tr>';
+  const net=prize-spent;
+  $('tot').innerHTML=`<div><span class="mut">Harcanan</span><b>${money(spent)}</b></div><div><span class="mut">Kazanılan</span><b>${money(prize)}</b></div><div><span class="mut">Net</span><b class="${net<0?'neg':'pos'}">${money(net)}</b></div>`;
+}
+$('hist').addEventListener('click',e=>{const tr=e.target.closest('tr[data-no]');if(!tr)return;const no=+tr.dataset.no,cp=S.coupons[no];
+  $('histDetail').innerHTML=`<div class="grid2" style="margin-top:10px"><div><label for="hPrize">Çekiliş ${no} ikramiye (₺)</label><input id="hPrize" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(cp.prize||'')}"></div><div><label for="hPrice">Kolon ücreti (₺)</label><input id="hPrice" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(cp.price||'')}"></div></div><div class="row"><button id="hSave" type="button">Kaydet</button><button class="gh" id="hShow" type="button">Kolonları göster</button><button class="gh" id="hDel" type="button">Kuponu sil</button></div>`;
+  $('hSave').onclick=()=>{cp.prize=$('hPrize').value;cp.price=$('hPrice').value;save();renderHist();toast('Kaydedildi')};
+  $('hShow').onclick=()=>{showCoupon(no);window.scrollTo({top:0,behavior:'smooth'})};
+  $('hDel').onclick=()=>{if(!confirm(`Çekiliş ${no} kuponu silinsin mi?`))return;delete S.coupons[no];save();$('histDetail').innerHTML='';renderHist();renderNext()};
+});
+
+/* sonuç dağılımı (kupon altında) */
+function renderDist(no){
+  const cp=S.coupons[no],d=drawOf(no),el=$('cpDist');if(!cp||!d){el.innerHTML='';return}
+  const set=new Set(d[2]),c=Array(11).fill(0);cp.cols.forEach(col=>c[col.filter(x=>set.has(x)).length]++);
+  el.innerHTML='<b style="color:var(--ink)">Sonuç dağılımı:</b> '+c.map((v,i)=>v?`${i} bilen: <b style="color:${i>=6||i===0?'var(--ok)':'var(--ink)'}">${v}</b>`:'').filter(Boolean).join(' • ')+' <br>Renkli numaralar tutanlar, sönük olanlar tutmayanlar.';
+}
+
+/* analiz */
+function stats(H){
+  const n=H.length,o={};
+  for(let x=1;x<=80;x++){let gap=n;for(let i=n-1;i>=0;i--)if(H[i].has(x)){gap=n-1-i;break}
+    const cnt=w=>{let c=0;for(let i=Math.max(0,n-w);i<n;i++)if(H[i].has(x))c++;return c};
+    o[x]={l10:cnt(10),l20:cnt(20),l50:cnt(50),all:cnt(n),gap}}
+  return o;
+}
+function renderAnalysis(){
+  const H=S.draws.map(d=>new Set(d[2])),n=H.length,st=stats(H),last=S.draws[n-1];
+  const w=+$('anWin').value,W=w?Math.min(w,n):n,key=w?{10:'l10',20:'l20',50:'l50'}[w]:'all';
+  const exp=W*22/80,sd=Math.sqrt(W*(22/80)*(58/80));
+  const cls=x=>{const z=(st[x][key]-exp)/sd;return z>=1.5?['h','sıcak']:z<=-1.5?['c','soğuk']:['','normal']};
+  $('anInfo').textContent=`${n} çekiliş • son: No ${last[0]}, ${last[1]} • ${n*22} sayı incelendi. Seçilen dönemde bir sayının beklenen çıkışı ${exp.toFixed(1).replace('.',',')} kez.`;
+  const by=f=>Array.from({length:80},(_,i)=>i+1).sort(f).slice(0,10);
+  const hot=by((a,b)=>st[b][key]-st[a][key]||a-b),cold=by((a,b)=>st[a][key]-st[b][key]||a-b),gap=by((a,b)=>st[b].gap-st[a].gap||a-b);
+  const chips=(t,a,f)=>`<div class="mut">${t}</div><div class="chips">${a.map(x=>`<i>${x} <span class="mut">${f(x)}</span></i>`).join('')}</div>`;
+  $('anTop').innerHTML=chips('En çok çıkan 10 (seçilen dönem)',hot,x=>st[x][key])+chips('En az çıkan 10 (seçilen dönem)',cold,x=>st[x][key])+chips('En uzun süredir çıkmayan 10',gap,x=>st[x].gap+' çek.');
+  const so=$('anSort').value,ord=Array.from({length:80},(_,i)=>i+1);
+  if(so==='hot')ord.sort((a,b)=>st[b][key]-st[a][key]||a-b);else if(so==='cold')ord.sort((a,b)=>st[a][key]-st[b][key]||a-b);else if(so==='gap')ord.sort((a,b)=>st[b].gap-st[a].gap||a-b);
+  $('anT').innerHTML=`<tr><th>No</th><th>Son 10</th><th>Son 20</th><th>Son 50</th><th>Tümü</th><th>Oran</th><th>Kaç çek. yok</th><th>Durum</th></tr>`+ord.map(x=>{const s=st[x],[c,l]=cls(x);return `<tr><td><b>${x}</b></td><td>${s.l10}</td><td>${s.l20}</td><td>${s.l50}</td><td>${s.all}</td><td>%${(s.all/n*100).toFixed(1).replace('.',',')}</td><td>${s.gap}</td><td class="${c}">${l}</td></tr>`}).join('');
+}
+$('anWin').addEventListener('change',renderAnalysis);$('anSort').addEventListener('change',renderAnalysis);
+
+/* backtest */
+function karmaCols(H,m,W){
+  const st=stats(H),keys=['l10','l20','l50','all','gap'],nm={};
+  keys.forEach(k=>{let lo=1e9,hi=-1e9;for(let x=1;x<=80;x++){lo=Math.min(lo,st[x][k]);hi=Math.max(hi,st[x][k])}nm[k]=x=>hi>lo?(st[x][k]-lo)/(hi-lo):.5});
+  const tw=keys.reduce((a,k)=>a+W[k],0)||1,sc=[];for(let x=1;x<=80;x++)sc[x]=keys.reduce((a,k)=>a+W[k]*nm[k](x),0)/tw;
+  const cols=[],seen=new Set();let guard=0;
+  while(cols.length<m&&guard++<m*50){const pool=Array.from({length:80},(_,i)=>i+1),c=[];
+    for(let j=0;j<10;j++){const ws=pool.map(x=>Math.exp(4*sc[x]));let t=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;while(i<ws.length-1&&(t-=ws[i])>0)i++;c.push(pool[i]);pool.splice(i,1)}
+    c.sort((a,b)=>a-b);const k=c.join();if(!seen.has(k)){seen.add(k);cols.push(c)}}
+  return cols;
+}
+function randCols(m){const cols=[],seen=new Set();while(cols.length<m){const c=shuf(Array.from({length:80},(_,i)=>i+1)).slice(0,10).sort((a,b)=>a-b),k=c.join();if(!seen.has(k)){seen.add(k);cols.push(c)}}return cols}
+let btBusy=false;
+$('btRun').addEventListener('click',()=>{
+  if(btBusy)return;const D=S.draws.map(d=>new Set(d[2])),N=D.length;if(N<25){toast('En az 25 çekiliş gerekli');return}
+  const m=+$('btCols').value,R=+$('btRep').value,pc=v=>Math.max(0,parseFloat(v)||0);
+  const W={l10:pc($('w10').value),l20:pc($('w20').value),l50:pc($('w50').value),all:pc($('wAll').value),gap:pc($('wGap').value)};
+  const M=['karma','dengeli','kombi','monte','rastgele'],res={};M.forEach(k=>res[k]={dist:Array(11).fill(0),sum:0,cnt:0,max:0,per:[]});
+  btBusy=true;$('btRun').disabled=true;$('btProg').style.display='block';const bar=$('btProg').firstChild;$('btOut').innerHTML='<p class="mut">Test çalışıyor…</p>';
+  let t=20;
+  const step=()=>{const t0=performance.now();
+    while(t<N&&performance.now()-t0<40){const H=D.slice(0,t),tg=D[t];const ps={karma:0,dengeli:0,kombi:0,monte:0,rastgele:0};
+      for(let r=0;r<R;r++){const g={karma:karmaCols(H,m,W),dengeli:generate(m,true),kombi:combinatorialCols(m,true,[],40),monte:monteCarloCols(m,true,[],2,25),rastgele:randCols(m)};
+        M.forEach(k=>g[k].forEach(c=>{let h=0;for(const x of c)if(tg.has(x))h++;const o=res[k];o.dist[h]++;o.sum+=h;o.cnt++;if(h>o.max)o.max=h;ps[k]+=h}))}
+      M.forEach(k=>res[k].per.push(ps[k]/(R*m)));t++}
+    bar.style.width=((t-20)/(N-20)*100)+'%';
+    if(t<N)setTimeout(step,0);else{btBusy=false;$('btRun').disabled=false;$('btProg').style.display='none';showBt(res,N-20,m,R)}};
+  setTimeout(step,0);
+});
+function showBt(res,T,m,R){
+  const M5=['karma','dengeli','kombi','monte','rastgele'];
+  const f=(v,d=2)=>v.toFixed(d).replace('.',','),name={karma:'Karma (sıcak/soğuk)',dengeli:'Dengeli (klasik)',kombi:'Kombinatorik kapsama',monte:'Monte Carlo',rastgele:'Rastgele'};
+  const ci=a=>{const d=a.map(x=>x-2.75),n=d.length,mu=d.reduce((s,x)=>s+x,0)/n,sd=Math.sqrt(d.reduce((s,x)=>s+(x-mu)**2,0)/(n-1)),e=1.96*sd/Math.sqrt(n);return [mu,mu-e,mu+e]};
+  const sh={karma:'Karma',dengeli:'Dengeli',kombi:'Kombinatorik',monte:'Monte Carlo',rastgele:'Rastgele'};const row=k=>{const o=res[k],dd=o.dist;return `<tr><td><b>${sh[k]}</b></td><td>${dd[0]}</td><td>${dd[1]}</td><td>${dd[2]}</td><td>${dd[3]}</td><td>${dd[4]}</td><td>${dd.slice(5).reduce((a,b)=>a+b,0)}</td><td><b>${f(o.sum/o.cnt)}</b></td><td>${o.max}</td></tr>`};
+  const verdict=k=>{const o=res[k],[mu,lo,hi]=ci(o.per);const sig=lo>0?'<span class="pos">beklentiden anlamlı şekilde yüksek</span>':hi<0?'<span class="neg">beklentiden anlamlı şekilde düşük</span>':'beklentiden <b>ayırt edilemiyor</b>';
+    return `<p style="margin:6px 0"><b>${name[k]}:</b> ${f(o.sum/o.cnt)} → beklentiden ${mu>=0?'+':''}${f(mu,3)} sayı/kolon (%95 güven aralığı ${f(lo,3)} … ${f(hi,3)}) → ${sig}</p>`};
+  $('btOut').innerHTML=`<p class="mut" style="margin:0">${T} çekiliş test edildi • yöntem başına ${T*m*R} kolon (${m} kolon × ${R} tekrar) • beklenen ortalama 2,75</p>
+<div class="scroll" style="margin-top:8px"><table id="btT"><tr><th>Yöntem</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5+</th><th>Ort.</th><th>En iyi</th></tr>${M5.map(row).join('')}</table></div>
+<p class="mut" style="margin:8px 0 0">Her yöntem, kolon başına kesin beklenti olan <b>2,75</b> ile karşılaştırılır (10 × 22/80):</p>${M5.map(verdict).join('')}
+<p class="mut">Güven aralığı sıfırı kapsıyorsa fark tesadüften ayırt edilemez. Beş karşılaştırma yapıldığı için arada bir yöntem tesadüfen "anlamlı" görünebilir; tekrar çalıştırınca kayboluyorsa şanstır. Testi tekrar çalıştırınca sonuçlar biraz değişir; bu rastgeleliğin doğası. Ağırlıkları değiştirip deneyebilirsin, ama çok deneyip en iyisini seçmek de tesadüfen iyi görünen bir ayar bulmaya yol açar.</p>`;
+}
+
+/* ayarlar */
+$('nCols').value=S.nCols||30;$('price').value=S.price||'';$('fOn').checked=S.fOn!==false;
+$('nCols').addEventListener('change',()=>{S.nCols=Math.max(1,Math.min(100,parseInt($('nCols').value)||30));$('nCols').value=S.nCols;save();renderNext()});
+$('price').addEventListener('change',()=>{S.price=$('price').value;save()});
+$('fOn').addEventListener('change',()=>{S.fOn=$('fOn').checked;save()});
+$('motor').value=['combo','monte','balanced'].includes(S.motor)?S.motor:'combo';
+$('motor').addEventListener('change',()=>{S.motor=$('motor').value;save()});
+$('bkBtn').addEventListener('click',()=>{const d=new Date();download(`on-numara-yedek-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`,JSON.stringify(S),'application/json')});
+$('bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.draws)||typeof o.coupons!=='object')throw 0;S=o;save();location.reload()}catch(_){toast('Yedek dosyası okunamadı')}});
+
+function renderInfo(){const l=S.draws[S.draws.length-1];$('dataInfo').textContent=`Kayıtlı çekiliş: ${S.draws.length} (son: No ${l[0]}, ${l[1]}).`}
+
+renderNext();fillRes();renderHist();renderInfo();renderAnalysis();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

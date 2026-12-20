@@ -1,0 +1,26 @@
+{
+  "name": "On Numara 30 V7",
+  "short_name": "On Numara",
+  "description": "On Numara için 30 dengeli kolon, sonuç kontrolü ve harcama takibi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1326",
+  "theme_color": "#1a1326",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
