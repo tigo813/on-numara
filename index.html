@@ -62,9 +62,9 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text
 </head>
 <body>
 <main>
-<h1>On Numara 30 • V7.3</h1>
+<h1>On Numara 30 • V7.4</h1>
 <p class="mut" style="margin:4px 0 0">Her çekiliş için 30 dengeli kolon • Pazartesi ve Cuma 20:00</p>
-<nav><a href="#sKupon">Kupon</a><a href="#sSonuc">Sonuç</a><a href="#sOlas">Olasılık</a><a href="#sHizli">Hızlı On</a><a href="#sAnaliz">Analiz</a><a href="#sBt">Backtest</a><a href="#sGecmis">Geçmiş</a></nav>
+<nav><a href="#sKupon">Kupon</a><a href="#sSonuc">Sonuç</a><a href="#sOlas">Olasılık</a><a href="#sSis">Sistem</a><a href="#sHizli">Hızlı On</a><a href="#sAnaliz">Analiz</a><a href="#sBt">Backtest</a><a href="#sGecmis">Geçmiş</a></nav>
 
 <section id="sMotor"><h2>V7 • Çoklu kolon motoru</h2><label for="motor">Kolon üretim yöntemi</label><select id="motor"><option value="combo">Kombinatorik kapsama</option><option value="monte">Monte Carlo optimizasyonu</option><option value="balanced">Klasik dengeli</option></select><p class="mut">Monte Carlo çok sayıda aday kolon seti dener; kombinatorik motor sayı kullanımını ve kolonlar arası tekrarları dengeler. Hiçbiri rastgele çekilişleri öngöremez.</p></section>
 <section id="sKupon">
@@ -111,6 +111,17 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text
 <p class="mut" style="margin:0">Motorun ürettiği kuponu, gerçek kurallarla yapılan sanal çekilişlerde dener. Kolonların birbirine benzemesi "en az bir kolonda tutturma" ihtimalini düşürür; motorların amacı bunu yüksek tutmaktır.</p>
 <div class="row"><button id="olRun" type="button">Kuponu 20.000 sanal çekilişte test et</button></div>
 <div id="olOut" style="margin-top:8px"></div>
+</section>
+<section id="sSis">
+<h2>Sistem oyunu</h2>
+<p class="mut" style="margin:0">10'dan fazla numara seçersin (11, 12 ya da 13). Uygulama bu numaralardan yapılabilecek <b>bütün 10'lu kolonları</b> çıkarır. Örnek: 1'den 11'e kadar 11 numara seçersen, her kolonda bir numara dışarıda kalır ve 11 kolon olur. 12 numara 66 kolon, 13 numara 286 kolon eder.</p>
+<div class="grid2">
+<div><label for="sisN">Kaç numara</label><select id="sisN"><option value="11">11 numara → 11 kolon</option><option value="12" selected>12 numara → 66 kolon</option><option value="13">13 numara → 286 kolon</option></select></div>
+<div><label for="sisNums">Numaralar (boş bırakırsan uygulama seçer)</label><input id="sisNums" inputmode="numeric" placeholder="Ör. 4 12 19 23 ..."></div>
+</div>
+<div class="row"><button id="sisGen" type="button">Sistemi aç ve test et</button><button id="sisCopy" type="button">Kolonları kopyala</button></div>
+<div id="sisInfo" style="margin-top:8px"></div>
+<div id="sisCols" class="scroll" style="margin-top:8px;max-height:260px;overflow-y:auto"></div>
 </section>
 <section id="sHizli">
 <h2>Hızlı On</h2>
@@ -527,6 +538,33 @@ function randHz(n,k){const cols=[],seen=new Set();while(cols.length<n){const c=s
 $('hzCopy').addEventListener('click',()=>{if(!hzCur){toast('Önce kolon üret');return}const t=hzCur.map((c,i)=>`${i+1}: ${c.join(' ')}`).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Kolonlar kopyalandı'),()=>toast('Kopyalanamadı'))});
 $('hzK').addEventListener('change',hzTable);$('hzN').addEventListener('change',hzTable);
 hzTable();
+/* V7.4: Sistem oyunu */
+function combos(arr,k){const out=[],c=[];(function rec(i){if(c.length===k){out.push(c.slice());return}for(let j=i;j<=arr.length-(k-c.length);j++){c.push(arr[j]);rec(j+1);c.pop()}})(0);return out}
+let sisCur=null;
+$('sisGen').addEventListener('click',()=>{
+  const n=+$('sisN').value;let nums=[...new Set(($('sisNums').value.match(/\d+/g)||[]).map(Number).filter(x=>x>=1&&x<=80))];
+  if(nums.length&&nums.length!==n){toast(`${n} farklı numara gerekli (${nums.length} yazdın)`);return}
+  if(!nums.length){nums=shuf(Array.from({length:80},(_,i)=>i+1)).slice(0,n)}
+  nums.sort((a,b)=>a-b);$('sisNums').value=nums.join(' ');
+  sisCur=combos(nums,10);const K=sisCur.length,fiyat=parseFloat(S.price)||20;
+  $('sisCols').innerHTML=`<table>${sisCur.map((c,i)=>`<tr><td class="mut">${i+1}</td><td>${c.join(' ')}</td></tr>`).join('')}</table>`;
+  $('sisInfo').innerHTML=`<p style="margin:0"><b>${n} numara → ${K} kolon • ${money(K*fiyat)}</b> (kolon başı ${money(fiyat)})</p><p class="mut">Sanal çekilişlerde test ediliyor…</p>`;
+  setTimeout(()=>{
+    const T=20000,alt=monteCarloCols(K,true);
+    const run=cols=>{const nums2=Array.from({length:80},(_,i)=>i+1),inD=new Uint8Array(81),best=Array(11).fill(0),cnt=Array(11).fill(0);
+      for(let t=0;t<T;t++){for(let i=0;i<22;i++){const j=i+Math.floor(Math.random()*(80-i));[nums2[i],nums2[j]]=[nums2[j],nums2[i]];inD[nums2[i]]=1}
+        let mx=0;for(const c of cols){let h=0;for(const x of c)h+=inD[x];cnt[h]++;if(h>mx)mx=h}best[mx]++;for(let i=0;i<22;i++)inD[nums2[i]]=0}
+      return {best,cnt}};
+    const a=run(sisCur),b=run(alt),at=(r,k)=>r.best.slice(k).reduce((x,v)=>x+v,0)/T,ex=(r,k)=>r.cnt.slice(k).reduce((x,v)=>x+v,0)/T;
+    const row=k=>`<tr><td><b>${k}+</b></td><td>${pct(at(a,k))}</td><td>${pct(at(b,k))}</td><td>${ex(a,k).toLocaleString('tr-TR',{maximumFractionDigits:3})}</td><td>${ex(b,k).toLocaleString('tr-TR',{maximumFractionDigits:3})}</td></tr>`;
+    $('sisInfo').innerHTML=`<p style="margin:0"><b>${n} numara → ${K} kolon • ${money(K*fiyat)}</b> (kolon başı ${money(fiyat)})</p>
+<p class="mut" style="margin:6px 0 0">${T.toLocaleString('tr-TR')} sanal çekilişte sistem, aynı sayıda (${K}) Monte Carlo kolonuyla karşılaştırıldı:</p>
+<div class="scroll"><table><tr><th>Bilme</th><th>Sistem: en az 1 kolonda</th><th>Monte Carlo: en az 1 kolonda</th><th>Sistem: çekiliş başına ort. kolon</th><th>Monte Carlo: ort. kolon</th></tr>${[6,7,8,9,10].map(row).join('')}</table></div>
+<p class="mut">Nasıl okunur: Sistem tüm parayı ${n} numaraya yığar. O numaralar iyi gelirse aynı anda <b>birçok kolon birlikte</b> 7–8 bilir; gelmezse hepsi birlikte yanar. Monte Carlo ise numaraları yayar, en az bir kolonda tutturma ihtimali daha yüksek olur. Ortalama kazanan kolon sayısı (son iki sütun) ikisinde aynıdır: sistem şansı artırmaz, sadece kazancı daha seyrek ama toplu hale getirir.</p>`;
+  },30);
+});
+$('sisCopy').addEventListener('click',()=>{if(!sisCur){toast('Önce sistemi aç');return}const t=sisCur.map((c,i)=>`${i+1}: ${c.join(' ')}`).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(`${sisCur.length} kolon kopyalandı`),()=>toast('Kopyalanamadı'))});
+
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
