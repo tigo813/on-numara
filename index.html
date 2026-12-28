@@ -62,7 +62,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text
 </head>
 <body>
 <main>
-<h1>On Numara 30 • V7.4</h1>
+<h1>On Numara 30 • V7.5</h1>
 <p class="mut" style="margin:4px 0 0">Her çekiliş için 30 dengeli kolon • Pazartesi ve Cuma 20:00</p>
 <nav><a href="#sKupon">Kupon</a><a href="#sSonuc">Sonuç</a><a href="#sOlas">Olasılık</a><a href="#sSis">Sistem</a><a href="#sHizli">Hızlı On</a><a href="#sAnaliz">Analiz</a><a href="#sBt">Backtest</a><a href="#sGecmis">Geçmiş</a></nav>
 
@@ -90,8 +90,9 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text
 <div><label for="resDate">Tarih</label><input id="resDate" placeholder="gg.aa.yyyy"></div>
 </div>
 <label for="resNums" style="display:block;margin-top:8px">Çıkan 22 numara</label>
-<textarea id="resNums" placeholder="Ör. 2 3 6 9 14 15 17 20 ..."></textarea>
-<div class="row"><button id="resSave" type="button">Kaydet ve kontrol et</button></div>
+<textarea id="resNums" placeholder="Sonucu herhangi bir yerden kopyalayıp buraya yapıştır (haber, Milli Piyango, WhatsApp mesajı). Tarih, saat ve ikramiye rakamlarını uygulama kendisi ayıklar."></textarea>
+<div class="row"><button id="resPaste" type="button">📋 Panodan yapıştır</button><button id="resSave" type="button">Kaydet ve kontrol et</button></div>
+<div id="resFound" class="mut" style="margin-top:6px"></div>
 <div id="resOut" style="margin-top:10px"></div>
 </section>
 
@@ -343,7 +344,8 @@ function fillRes(){
   $('resDate').value=fmt(d);
 }
 $('resSave').addEventListener('click',()=>{
-  const no=parseInt($('resNo').value);const nums=[...new Set(($('resNums').value.match(/\d+/g)||[]).map(Number).filter(x=>x>=1&&x<=80))];
+  const pr=parseRes($('resNums').value);if(pr.no&&!$('resNo').dataset.manual)$('resNo').value=pr.no;if(pr.date)$('resDate').value=pr.date;
+  const no=parseInt($('resNo').value);const nums=pr.nums;
   if(!no||no<1){toast('Çekiliş numarasını gir');return}
   if(nums.length!==22){toast(`22 farklı numara gerekli (${nums.length} var)`);return}
   const dt=($('resDate').value.match(/\d{1,2}\.\d{1,2}\.\d{4}/)||[''])[0];
@@ -538,6 +540,34 @@ function randHz(n,k){const cols=[],seen=new Set();while(cols.length<n){const c=s
 $('hzCopy').addEventListener('click',()=>{if(!hzCur){toast('Önce kolon üret');return}const t=hzCur.map((c,i)=>`${i+1}: ${c.join(' ')}`).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Kolonlar kopyalandı'),()=>toast('Kopyalanamadı'))});
 $('hzK').addEventListener('change',hzTable);$('hzN').addEventListener('change',hzTable);
 hzTable();
+
+/* V7.5: yapıştırılan metinden 22 numarayı ayıkla */
+function parseRes(txt){
+  txt=String(txt||'');let date=null,no=null;
+  const dm=txt.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);if(dm)date=`${pad(+dm[1])}.${pad(+dm[2])}.${dm[3]}`;
+  const nm=txt.match(/(?:çekiliş|cekilis|çekilişi)\s*(?:no|numarası|numarasi)?\s*[:#.]?\s*(\d{1,4})/i);if(nm)no=+nm[1];
+  let t=txt.replace(/\d{1,2}[.\/]\d{1,2}[.\/]\d{2,4}/g,' ')      // tarihler
+           .replace(/\d{1,2}:\d{2}/g,' ')                         // saatler
+           .replace(/\d[\d.,]*\s*(?:₺|tl|lira|bin|milyon|kişi|kisi|bilen)/gi,' ') // para / kişi sayısı
+           .replace(/(?:₺|tl)\s*\d[\d.,]*/gi,' ')
+           .replace(/%\s*\d[\d.,]*/g,' ')
+           .replace(/\d+[.,]\d+/g,' ')                            // ondalıklı sayılar
+           .replace(/(?:çekiliş|cekilis)\s*(?:no|numarası|numarasi)?\s*[:#.]?\s*\d{1,4}/gi,' ')
+           .replace(/\d+\s*\.\s*(?:çekiliş|cekilis|hafta)/gi,' ');
+  const tok=(t.match(/\d+/g)||[]).map(Number);
+  // ardışık 22 farklı 1-80 sayıdan oluşan ilk pencere (sıralıysa daha güvenilir)
+  let best=null;
+  for(let i=0;i+22<=tok.length;i++){const w=tok.slice(i,i+22);if(w.some(x=>x<1||x>80)||new Set(w).size!==22)continue;
+    const inc=w.every((x,j)=>j===0||x>w[j-1]);if(inc){best=w;break}if(!best)best=w}
+  if(!best){const u=[...new Set(tok.filter(x=>x>=1&&x<=80))];best=u.length===22?u:u}
+  return {nums:best.slice().sort((a,b)=>a-b),date,no};
+}
+function showFound(){const pr=parseRes($('resNums').value);if(!$('resNums').value.trim()){$('resFound').textContent='';return}
+  $('resFound').innerHTML=pr.nums.length===22?`<span class="pos">✓ 22 numara bulundu:</span> ${pr.nums.join(' ')}${pr.date?' • tarih '+pr.date:''}${pr.no?' • çekiliş '+pr.no:''}`:`<span class="neg">${pr.nums.length} numara bulundu, 22 olmalı.</span> Metni kontrol et ya da numaraları elle düzelt.`}
+$('resNums').addEventListener('input',showFound);
+$('resNo').addEventListener('input',()=>{$('resNo').dataset.manual='1'});
+$('resPaste').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();if(!t){toast('Pano boş');return}$('resNums').value=t;showFound()}catch(_){toast('Pano okunamadı, kutuya basılı tutup Yapıştır de')}});
+
 /* V7.4: Sistem oyunu */
 function combos(arr,k){const out=[],c=[];(function rec(i){if(c.length===k){out.push(c.slice());return}for(let j=i;j<=arr.length-(k-c.length);j++){c.push(arr[j]);rec(j+1);c.pop()}})(0);return out}
 let sisCur=null;
