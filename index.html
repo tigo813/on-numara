@@ -62,9 +62,9 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text
 </head>
 <body>
 <main>
-<h1>On Numara 30 • V7.6</h1>
+<h1>On Numara 30 • V7.5</h1>
 <p class="mut" style="margin:4px 0 0">Her çekiliş için 30 dengeli kolon • Pazartesi ve Cuma 20:00</p>
-<nav><a href="#sKupon">Kupon</a><a href="#sSonuc">Sonuç</a><a href="#sKars">Karşılaştır</a><a href="#sOlas">Olasılık</a><a href="#sSis">Sistem</a><a href="#sHizli">Hızlı On</a><a href="#sAnaliz">Analiz</a><a href="#sBt">Backtest</a><a href="#sGecmis">Geçmiş</a></nav>
+<nav><a href="#sKupon">Kupon</a><a href="#sSonuc">Sonuç</a><a href="#sOlas">Olasılık</a><a href="#sSis">Sistem</a><a href="#sHizli">Hızlı On</a><a href="#sAnaliz">Analiz</a><a href="#sBt">Backtest</a><a href="#sGecmis">Geçmiş</a></nav>
 
 <section id="sMotor"><h2>V7 • Çoklu kolon motoru</h2><label for="motor">Kolon üretim yöntemi</label><select id="motor"><option value="combo">Kombinatorik kapsama</option><option value="monte">Monte Carlo optimizasyonu</option><option value="balanced">Klasik dengeli</option></select><p class="mut">Monte Carlo çok sayıda aday kolon seti dener; kombinatorik motor sayı kullanımını ve kolonlar arası tekrarları dengeler. Hiçbiri rastgele çekilişleri öngöremez.</p></section>
 <section id="sKupon">
@@ -96,20 +96,6 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}nav a{flex:1 1 70px;text
 <div id="resOut" style="margin-top:10px"></div>
 </section>
 
-<section id="sKars">
-<h2>Kupon karşılaştır</h2>
-<p class="mut" style="margin:0">Başka bir programdan ya da elle oynanan kolonları buraya yapıştır. Sonuç girilince uygulamanın kuponuyla yan yana kontrol edilir.</p>
-<div class="grid2">
-<div><label for="exNo">Çekiliş no</label><input id="exNo" inputmode="numeric"></div>
-<div><label for="exName">Kimin kuponu</label><input id="exName" placeholder="Ör. Ercan abi"></div>
-</div>
-<label for="exCols" style="display:block;margin-top:8px">Kolonlar (her satıra bir kolon, 10 numara)</label>
-<textarea id="exCols" placeholder="1: 3 8 15 22 27 34 41 56 63 70&#10;2: 4 9 12 ..."></textarea>
-<div id="exFound" class="mut" style="margin-top:4px"></div>
-<div class="row"><button id="exPaste" type="button">📋 Panodan yapıştır</button><button id="exSave" type="button">Kuponu kaydet</button></div>
-<div id="exList" style="margin-top:8px"></div>
-<div id="exCmp" class="scroll" style="margin-top:8px"></div>
-</section>
 <section id="sGecmis">
 <h2>Kuponlarım</h2>
 <div class="tot" id="tot"></div>
@@ -371,7 +357,6 @@ $('resSave').addEventListener('click',()=>{
     showCoupon(no)}
   else $('resOut').innerHTML=`<p class="mut">Çekiliş ${no} kaydedildi. Bu çekiliş için kupon yok.</p>`;
   renderNext();renderHist();fillRes();renderInfo();renderAnalysis();
-  if(typeof renderCmp==='function'&&(S.ext[no]||S.coupons[no])){$('exNo').value=no;renderCmp();if(S.ext[no])$('resOut').insertAdjacentHTML('beforeend','<p class="mut">Karşılaştırma için <a href="#sKars">Karşılaştır</a> bölümüne bak.</p>')}
 });
 
 /* geçmiş */
@@ -582,40 +567,6 @@ function showFound(){const pr=parseRes($('resNums').value);if(!$('resNums').valu
 $('resNums').addEventListener('input',showFound);
 $('resNo').addEventListener('input',()=>{$('resNo').dataset.manual='1'});
 $('resPaste').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();if(!t){toast('Pano boş');return}$('resNums').value=t;showFound()}catch(_){toast('Pano okunamadı, kutuya basılı tutup Yapıştır de')}});
-
-
-/* V7.6: dış kupon karşılaştırma */
-S.ext=S.ext||{};
-function parseCols(txt){
-  const out=[];const lines=String(txt||'').split(/\r?\n/);
-  for(let ln of lines){ln=ln.replace(/^\s*(?:kolon\s*)?\d{1,3}\s*[:.)\-]\s*/i,'');const n=[...new Set((ln.match(/\d+/g)||[]).map(Number).filter(x=>x>=1&&x<=80))];if(n.length===10)out.push(n.sort((a,b)=>a-b))}
-  if(!out.length){const all=(String(txt||'').match(/\d+/g)||[]).map(Number).filter(x=>x>=1&&x<=80);if(all.length&&all.length%10===0)for(let i=0;i<all.length;i+=10){const c=[...new Set(all.slice(i,i+10))];if(c.length===10)out.push(c.sort((a,b)=>a-b))}}
-  return out;
-}
-function exShowFound(){const c=parseCols($('exCols').value);$('exFound').innerHTML=$('exCols').value.trim()?(c.length?`<span class="pos">✓ ${c.length} kolon bulundu</span>`:'<span class="neg">Kolon bulunamadı: her satırda 10 farklı numara olmalı.</span>'):''}
-$('exCols').addEventListener('input',exShowFound);
-$('exPaste').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();if(!t){toast('Pano boş');return}$('exCols').value=t;exShowFound()}catch(_){toast('Pano okunamadı, kutuya basılı tutup Yapıştır de')}});
-$('exSave').addEventListener('click',()=>{
-  const no=parseInt($('exNo').value),name=($('exName').value||'').trim()||'Dış kupon',cols=parseCols($('exCols').value);
-  if(!no){toast('Çekiliş numarasını gir');return}if(!cols.length){toast('Kolon bulunamadı');return}
-  (S.ext[no]=S.ext[no]||[]).push({name,cols,created:Date.now()});save();$('exCols').value='';exShowFound();toast(`${name}: ${cols.length} kolon kaydedildi`);renderCmp();
-});
-function hitStats(cols,set){const hs=cols.map(c=>c.reduce((a,x)=>a+(set.has(x)?1:0),0));const ge=k=>hs.filter(h=>h>=k).length;
-  return {n:cols.length,best:Math.max(...hs),avg:hs.reduce((a,b)=>a+b,0)/hs.length,g6:ge(6),g7:ge(7),g8:ge(8),z:hs.filter(h=>h===0).length}}
-function renderCmp(){
-  const no=parseInt($('exNo').value);const ex=(S.ext[no]||[]);
-  $('exList').innerHTML=ex.length?ex.map((e,i)=>`<div class="mut">${esc(e.name)} • ${e.cols.length} kolon <button type="button" data-del="${i}" style="padding:2px 8px">Sil</button></div>`).join(''):'';
-  $('exList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ex.splice(+b.dataset.del,1);if(!ex.length)delete S.ext[no];save();renderCmp()});
-  const d=drawOf(no),rows=[];if(S.coupons[no])rows.push(['Bu uygulama',S.coupons[no].cols]);ex.forEach(e=>rows.push([e.name,e.cols]));
-  if(!rows.length){$('exCmp').innerHTML='';return}
-  if(!d){$('exCmp').innerHTML=`<p class="mut">Çekiliş ${no} sonucu henüz girilmedi. Sonuç bölümüne yapıştırınca karşılaştırma burada çıkar.</p>`;return}
-  const set=new Set(d[2]);
-  $('exCmp').innerHTML=`<p class="mut" style="margin:0">Çekiliş ${no} (${esc(d[1]||'')}) karşılaştırması</p><table><tr><th>Kupon</th><th>Kolon</th><th>En iyi</th><th>6+</th><th>7+</th><th>8+</th><th>0 bilen</th><th>Ort.</th></tr>`+
-    rows.map(([nm,cols])=>{const h=hitStats(cols,set);return `<tr><td><b>${esc(nm)}</b></td><td>${h.n}</td><td><b>${h.best}</b></td><td>${h.g6}</td><td>${h.g7}</td><td>${h.g8}</td><td>${h.z}</td><td>${h.avg.toFixed(2).replace('.',',')}</td></tr>`}).join('')+
-    `</table><p class="mut">Tek çekilişte kimin önde çıktığı büyük ölçüde şanstır; kolon sayısı farklıysa önce o farka bak. Birkaç hafta birikince anlamlı olur.</p>`;
-}
-$('exNo').addEventListener('input',renderCmp);
-$('exNo').value=cur.no;renderCmp();
 
 /* V7.4: Sistem oyunu */
 function combos(arr,k){const out=[],c=[];(function rec(i){if(c.length===k){out.push(c.slice());return}for(let j=i;j<=arr.length-(k-c.length);j++){c.push(arr[j]);rec(j+1);c.pop()}})(0);return out}
